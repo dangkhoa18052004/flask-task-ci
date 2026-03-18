@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <div class="ambient ambient-1"></div>
+        <div class="ambient ambient-2"></div>
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">TF</div>
+                <div>
+                    <h1>TaskFlow Studio</h1>
+                    <p>Personal Task Manager with CI-ready backend</p>
+                </div>
+            </div>
+            <div id="userBadge" class="user-badge hidden">
+                <span id="currentUsername"></span>
+                <button id="logoutBtn" class="ghost-btn">Đăng xuất</button>
+            </div>
+        </header>
+
+        <main class="layout">
+            <section class="hero-card" id="heroSection">
+                <div class="hero-copy">
+                    <span class="eyebrow">Flask • PostgreSQL • Pytest • GitHub Actions</span>
+                    <h2>Biến backend của bạn thành một web app nhỏ, đẹp và sẵn sàng demo.</h2>
+                    <p>
+                        Quản lý task cá nhân với giao diện hiện đại, lọc nhanh, cập nhật trạng thái tức thì
+                        và kết nối trực tiếp với các API bạn đã xây dựng.
+                    </p>
+                    <div class="hero-actions">
+                        <button class="primary-btn" data-switch-tab="login">Bắt đầu ngay</button>
+                        <button class="secondary-btn" data-switch-tab="register">Tạo tài khoản</button>
+                    </div>
+                    <div class="hero-stats">
+                        <article>
+                            <strong>Full CRUD</strong>
+                            <span>Tạo, sửa, hoàn thành, xoá task</span>
+                        </article>
+                        <article>
+                            <strong>Realtime UI</strong>
+                            <span>Cập nhật danh sách mà không cần reload</span>
+                        </article>
+                        <article>
+                            <strong>Filter thông minh</strong>
+                            <span>Tìm kiếm, ưu tiên và trạng thái</span>
+                        </article>
+                    </div>
+                </div>
+                <div class="auth-card">
+                    <div class="tab-switcher">
+                        <button class="tab-btn active" data-tab="login">Đăng nhập</button>
+                        <button class="tab-btn" data-tab="register">Đăng ký</button>
+                    </div>
+
+                    <div id="authAlert" class="inline-alert hidden"></div>
+
+                    <form id="loginForm" class="panel active">
+                        <label>
+                            <span>Tên đăng nhập</span>
+                            <input type="text" name="username" placeholder="Nhập username" required>
+                        </label>
+                        <label>
+                            <span>Mật khẩu</span>
+                            <input type="password" name="password" placeholder="••••••••" required>
+                        </label>
+                        <button type="submit" class="primary-btn full-width">Đăng nhập</button>
+                    </form>
+
+                    <form id="registerForm" class="panel">
+                        <label>
+                            <span>Tên đăng nhập</span>
+                            <input type="text" name="username" placeholder="Tạo username" required>
+                        </label>
+                        <label>
+                            <span>Mật khẩu</span>
+                            <input type="password" name="password" placeholder="Tối thiểu 6 ký tự" required>
+                        </label>
+                        <button type="submit" class="primary-btn full-width">Tạo tài khoản</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="dashboard" class="dashboard hidden">
+                <div class="dashboard-grid">
+                    <aside class="glass-card summary-card">
+                        <div>
+                            <span class="eyebrow">Bảng điều khiển</span>
+                            <h3 id="greeting">Xin chào!</h3>
+                            <p>Quản lý toàn bộ công việc trong một nơi duy nhất.</p>
+                        </div>
+                        <div class="summary-stats">
+                            <div>
+                                <span>Tổng task</span>
+                                <strong id="totalTasks">0</strong>
+                            </div>
+                            <div>
+                                <span>Đã xong</span>
+                                <strong id="completedTasks">0</strong>
+                            </div>
+                            <div>
+                                <span>Ưu tiên cao</span>
+                                <strong id="highPriorityTasks">0</strong>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <section class="glass-card composer-card">
+                        <div class="section-head">
+                            <div>
+                                <span class="eyebrow">Task mới</span>
+                                <h3>Tạo công việc</h3>
+                            </div>
+                        </div>
+                        <form id="taskForm" class="task-form">
+                            <label class="field-span-2">
+                                <span>Tiêu đề</span>
+                                <input type="text" name="title" placeholder="Ví dụ: Hoàn thiện báo cáo cuối kỳ" required>
+                            </label>
+                            <label class="field-span-2">
+                                <span>Mô tả</span>
+                                <textarea name="description" rows="4" placeholder="Mô tả ngắn về công việc..."></textarea>
+                            </label>
+                            <label>
+                                <span>Mức ưu tiên</span>
+                                <select name="priority">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </label>
+                            <label>
+                                <span>Hạn hoàn thành</span>
+                                <input type="date" name="due_date">
+                            </label>
+                            <button type="submit" class="primary-btn field-span-2">Tạo task</button>
+                        </form>
+                    </section>
+                </div>
+
+                <section class="glass-card toolbar-card">
+                    <div class="section-head compact">
+                        <div>
+                            <span class="eyebrow">Danh sách</span>
+                            <h3>Task của bạn</h3>
+                        </div>
+                        <button id="refreshBtn" class="ghost-btn">Làm mới</button>
+                    </div>
+                    <div class="toolbar">
+                        <label>
+                            <span>Tìm kiếm</span>
+                            <input id="searchInput" type="text" placeholder="Tìm theo tiêu đề...">
+                        </label>
+                        <label>
+                            <span>Trạng thái</span>
+                            <select id="statusFilter">
+                                <option value="all">Tất cả</option>
+                                <option value="false">Chưa xong</option>
+                                <option value="true">Đã xong</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Ưu tiên</span>
+                            <select id="priorityFilter">
+                                <option value="all">Tất cả</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </label>
+                    </div>
+                </section>
+
+                <section id="tasksGrid" class="tasks-grid"></section>
+                <div id="emptyState" class="empty-state hidden">
+                    <div class="empty-illustration">✦</div>
+                    <h3>Chưa có task nào phù hợp</h3>
+                    <p>Hãy tạo task đầu tiên hoặc đổi bộ lọc để xem dữ liệu.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <div id="editModal" class="modal hidden" aria-hidden="true">
+        <div class="modal-backdrop" data-close-modal></div>
+        <div class="modal-card">
+            <div class="section-head compact">
+                <div>
+                    <span class="eyebrow">Chỉnh sửa</span>
+                    <h3>Cập nhật task</h3>
+                </div>
+                <button class="ghost-btn" data-close-modal>Đóng</button>
+            </div>
+            <form id="editTaskForm" class="task-form">
+                <input type="hidden" name="task_id">
+                <label class="field-span-2">
+                    <span>Tiêu đề</span>
+                    <input type="text" name="title" required>
+                </label>
+                <label class="field-span-2">
+                    <span>Mô tả</span>
+                    <textarea name="description" rows="4"></textarea>
+                </label>
+                <label>
+                    <span>Mức ưu tiên</span>
+                    <select name="priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Hạn hoàn thành</span>
+                    <input type="date" name="due_date">
+                </label>
+                <label class="checkbox-field field-span-2">
+                    <input type="checkbox" name="completed">
+                    <span>Đánh dấu task đã hoàn thành</span>
+                </label>
+                <button type="submit" class="primary-btn field-span-2">Lưu thay đổi</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

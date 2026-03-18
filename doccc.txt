@@ -1,0 +1,19 @@
+http://127.0.0.1:5000/register   login
+{
+  "username": "alice",
+  "password": "654321"
+}
+http://127.0.0.1:5000/tasks
+
+{
+  "title": "Hoc CI",
+  "description": "Lam do an Flask"
+}
+
+patch http://127.0.0.1:5000/tasks/id/complete
+
+python -m pytest
+python -m pytest tests/unit -v
+python -m pytest tests/integration -v
+python -m pytest tests/integration/test_task_api.py -v
+python -m pytest tests/integration/test_task_api.py::test_delete_task -v
